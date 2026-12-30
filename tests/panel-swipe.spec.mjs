@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { mockMapTiles } from './helpers.mjs';
 
 // Mobile-only: dragging the time-slider thumb leftward must NOT trigger the
 // panel's swipe-to-close gesture. Regression guard for the panel-wide
@@ -7,6 +8,7 @@ import { test, expect } from '@playwright/test';
 test('mobile: leftward drag on time slider keeps panel open', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile', 'mobile-only gesture check');
 
+  await mockMapTiles(page);
   await page.goto('/');
   await expect(page.locator('#app .toolbar')).toBeVisible();
 

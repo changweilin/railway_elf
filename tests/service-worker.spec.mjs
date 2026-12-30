@@ -1,4 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { mockMapTiles } from "./helpers.mjs";
+
+test.beforeEach(async ({ page }) => {
+  await mockMapTiles(page);
+});
 
 test.describe("service worker", () => {
   test("registers and reaches the activated state", async ({ page, browserName }) => {
@@ -47,8 +52,14 @@ test.describe("service worker", () => {
 
     await page.waitForFunction(async () => {
       if (!("serviceWorker" in navigator)) return false;
-      const reg = await navigator.serviceWorker.getRegistration();
+      const reg = await navigator.serviceWorker.ready;
       return Boolean(reg && reg.active && navigator.serviceWorker.controller);
+    }, null, { timeout: 15_000 });
+
+    // Confirm the SW precache holds the HTML shell before going offline.
+    await page.waitForFunction(async () => {
+      if (!("caches" in window)) return false;
+      return Boolean(await caches.match("./index.html"));
     }, null, { timeout: 15_000 });
 
     try {

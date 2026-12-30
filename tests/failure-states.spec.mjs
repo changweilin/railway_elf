@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { mockMapTiles } from './helpers.mjs';
 
 // Failure-state coverage for the Step 4 NoticeStack + inline UX.
 // These tests deliberately break the things that can flake in production
@@ -70,6 +71,7 @@ async function installGeolocationStub(page, behaviour) {
 
 test.describe('failure states', () => {
   test('geolocation permission denied surfaces notice-error', async ({ page }) => {
+    await mockMapTiles(page);
     await installGeolocationStub(page, { kind: 'error', code: 1, message: 'User denied' });
     await page.goto('/');
     await waitForAppReady(page);
@@ -89,6 +91,7 @@ test.describe('failure states', () => {
   });
 
   test('nominatim failure surfaces inline search-error', async ({ page }) => {
+    await mockMapTiles(page);
     await page.route('**/nominatim.openstreetmap.org/**', (route) => route.abort());
     await page.goto('/');
     await waitForAppReady(page);
@@ -138,6 +141,7 @@ test.describe('failure states', () => {
   });
 
   test('off-rail empty state when geolocation lands far from any line', async ({ page }) => {
+    await mockMapTiles(page);
     // Pacific Ocean east of Taiwan — far from every line in the dataset.
     await installGeolocationStub(page, { kind: 'success', lat: 24, lng: 130 });
     await page.goto('/');

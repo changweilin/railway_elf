@@ -5,9 +5,11 @@ const PREVIEW_URL = process.env.PREVIEW_URL || `http://localhost:${PREVIEW_PORT}
 
 export default defineConfig({
   testDir: './tests',
+  testMatch: /.*\.spec\.mjs$/,
   timeout: 30_000,
   expect: { timeout: 8_000 },
-  fullyParallel: false,
+  fullyParallel: true,
+  workers: 2,
   retries: process.env.CI ? 1 : 0,
   reporter: [['list']],
   use: {

@@ -5,53 +5,17 @@ import { formatClock, formatCountdown, sameDayISO } from "./app-format.js";
 // Circular import (app-map → app-core too); safe because both sides reference
 // the imported symbols only at call time inside React component bodies.
 import { MapArea, TrainSheet, TrainModal } from "./app-map.js";
+import { HelpModal } from "./app-help-modal.js";
+import { computeLiveTrains } from "./live-trains.js";
+import { computeTrainPasses } from "./train-passes.js";
+import { computeLineCandidates } from "./line-snap.js";
+import { REGION_DEFAULTS, REGION_NOMINATIM_LANG, REGION_GROUPS, pickRegionName } from "./region-config.js";
 
 // Snap tolerance: locations farther than this from any rail line are treated as
 // "off-rail" and produce no train list. Tuned for handheld use; revisit when
 // zoom-aware tolerances are added.
 const MAX_SNAP_DIST_KM = 2;
 
-// Per-region Nominatim accept-language preference. The first language is the
-// primary local language; later ones provide fallbacks for places that lack a
-// native-language name tag.
-const REGION_NOMINATIM_LANG = {
-  taiwan:    'zh-TW,ja,en',
-  japan:     'ja,zh-TW,en',
-  korea:     'ko,en,ja,zh-TW',
-  hongkong:  'zh-HK,zh-TW,en',
-  china:     'zh-CN,zh-TW,en',
-  singapore: 'en,zh-CN,ms,ta',
-  malaysia:  'ms,en,zh-CN',
-  thailand:  'th,en',
-  indonesia: 'id,en',
-  philippines: 'en,tl',
-  vietnam:   'vi,en',
-};
-
-// Per-region preference for OSM `name:<lang>` tags returned in Nominatim's
-// `namedetails`. Tried in order; first hit wins. `name` and `j.name` are
-// appended downstream as final fallbacks.
-const REGION_NAME_TAG_PREFS = {
-  taiwan:    ['name:zh-Hant', 'name:zh', 'name:ja', 'name:en'],
-  japan:     ['name:ja', 'name:zh-Hant', 'name:zh', 'name:en'],
-  korea:     ['name:ko', 'name:en', 'name:ja', 'name:zh-Hant'],
-  hongkong:  ['name:zh-Hant', 'name:zh', 'name:en'],
-  china:     ['name:zh', 'name:zh-Hant', 'name:en'],
-  singapore: ['name:en', 'name:zh', 'name:ms', 'name:ta'],
-  malaysia:  ['name:ms', 'name:en', 'name:zh'],
-  thailand:  ['name:th', 'name:en'],
-  indonesia: ['name:id', 'name:en'],
-  philippines: ['name:en', 'name:tl'],
-  vietnam:   ['name:vi', 'name:en'],
-};
-
-function pickRegionName(nd, region, fallbackName) {
-  const prefs = REGION_NAME_TAG_PREFS[region] || REGION_NAME_TAG_PREFS.taiwan;
-  for (const tag of prefs) {
-    if (nd[tag]) return nd[tag];
-  }
-  return nd.name || fallbackName || null;
-}
 // A line counts as a candidate (selectable in the chip row) if it is within
 // MAX_SNAP_DIST_KM of the user AND within this much of the closest line.
 const CANDIDATE_GRACE_KM = 1.0;
@@ -137,6 +101,34 @@ function App() {
     catch { return false; }
   });
   const [selectedTrain, setSelectedTrain] = useState(null);
+  const [showHelp, setShowHelp] = useState(false);
+  // Global keyboard shortcuts: / (search), T (theme), ? (help), Esc (close overlays).
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = e.target && e.target.tagName;
+      const editable = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+      if (e.key === 'Escape') {
+        setShowHelp(false);
+        setSelectedTrain(null);
+        setPanelOpen(false);
+        return;
+      }
+      if (editable) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        setPanelCollapsed(false);
+        setPanelOpen(true);
+        setTimeout(() => { const el = document.querySelector('.search-input'); if (el) el.focus(); }, 0);
+      } else if (e.key === 't' || e.key === 'T') {
+        setTheme(t => t === 'dark' ? 'light' : 'dark');
+      } else if (e.key === '?') {
+        setShowHelp(v => !v);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
   const [sheetCollapsed, setSheetCollapsed] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);        // mobile drawer
   const [panelCollapsed, setPanelCollapsed] = useState(false); // desktop collapse
@@ -155,6 +147,7 @@ function App() {
   // queue so a tile-error storm collapses into a single bubble.
   const [notices, setNotices] = useState([]);
   const noticeIdRef = useRef(0);
+  const noticeTimersRef = useRef(new Map());
   const pushNotice = useCallback((text, opts = {}) => {
     const level = opts.level || 'error';
     const ttlMs = opts.ttlMs ?? 5000;
@@ -190,7 +183,17 @@ function App() {
 
   // Auto-dismiss after ttl
   useEffect(() => {
-    if (notices.length === 0) return;
+    const activeIds = new Set(notices.map(n => n.id));
+    for (const [id, tid] of noticeTimersRef.current.entries()) {
+      if (!activeIds.has(id)) { clearTimeout(tid); noticeTimersRef.current.delete(id); }
+    }
+    for (const n of notices) {
+      if (n.ttlMs && n.ttlMs > 0 && !noticeTimersRef.current.has(n.id)) {
+        const tid = setTimeout(() => { noticeTimersRef.current.delete(n.id); dismissNotice(n.id); }, n.ttlMs);
+        noticeTimersRef.current.set(n.id, tid);
+      }
+    }
+    return;
     const timers = notices
       .filter(n => n.ttlMs && n.ttlMs > 0)
       .map(n => setTimeout(() => dismissNotice(n.id), n.ttlMs));
@@ -275,20 +278,7 @@ function App() {
 
   // Default GPS: try geolocation once
   useEffect(() => {
-    const defaults = {
-      taiwan:    { lat: 25.0478, lng: 121.5170 },
-      japan:     { lat: 35.6812, lng: 139.7671 },
-      korea:     { lat: 37.5547, lng: 126.9706 },
-      hongkong:  { lat: 22.2812, lng: 114.1582 },
-      china:     { lat: 39.9042, lng: 116.4074 },
-      singapore: { lat: 1.3521,  lng: 103.8198 },
-      malaysia:  { lat: 3.1390,  lng: 101.6869 },
-      thailand:  { lat: 13.7563, lng: 100.5018 },
-      indonesia: { lat: -6.2000, lng: 106.8167 },
-      philippines: { lat: 14.58, lng: 121.03 },
-      vietnam:   { lat: 10.8231, lng: 106.6297 },
-    };
-    if (!location) setLocationAuto(defaults[region]);
+    if (!location) setLocationAuto(REGION_DEFAULTS[region]);
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(pos => {
         setLocationAuto({ lat: pos.coords.latitude, lng: pos.coords.longitude });
@@ -300,20 +290,7 @@ function App() {
   // When region changes, reset location to region default
   const switchRegion = (r) => {
     setRegion(r);
-    const defaults = {
-      taiwan:    { lat: 25.0478, lng: 121.5170 },
-      japan:     { lat: 35.6812, lng: 139.7671 },
-      korea:     { lat: 37.5547, lng: 126.9706 },
-      hongkong:  { lat: 22.2812, lng: 114.1582 },
-      china:     { lat: 39.9042, lng: 116.4074 },
-      singapore: { lat: 1.3521,  lng: 103.8198 },
-      malaysia:  { lat: 3.1390,  lng: 101.6869 },
-      thailand:  { lat: 13.7563, lng: 100.5018 },
-      indonesia: { lat: -6.2000, lng: 106.8167 },
-      philippines: { lat: 14.58, lng: 121.03 },
-      vietnam:   { lat: 10.8231, lng: 106.6297 },
-    };
-    setLocationAuto(defaults[r]);
+    setLocationAuto(REGION_DEFAULTS[r]);
     setTypeFilters([]);
   };
 
@@ -330,7 +307,7 @@ function App() {
   }, [visibleLines, mapViewport]);
   const mapVisibleLineIds = useMemo(() => new Set(mapVisibleLines.map(l => l.id)), [mapVisibleLines]);
   const { candidates, offRail } = useMemo(() => {
-    if (!location) return { candidates: [], offRail: null };
+    return computeLineCandidates(location, visibleLines, RailUtil, { maxSnapDistKm: MAX_SNAP_DIST_KM, candidateGraceKm: CANDIDATE_GRACE_KM });
     const lines = visibleLines;
     if (lines.length === 0) return { candidates: [], offRail: null };
     const all = lines
@@ -386,6 +363,7 @@ function App() {
     const activeLineIds = new Set(activeCandidates.map(c => c.line.id));
     const dayTrains = TrainGen.generate(region, targetTime, activeLineIds);
     const candidateByLine = new Map(activeCandidates.map(c => [c.line.id, c]));
+    return computeTrainPasses(dayTrains, candidateByLine, targetTime, RailUtil);
     const out = [];
     const EPS_KM = 1e-6;
     dayTrains.forEach(train => {
@@ -453,6 +431,7 @@ function App() {
   const liveTrains = useMemo(() => {
     if (mapVisibleLineIds.size === 0) return [];
     const dayTrains = TrainGen.generate(region, targetTime, mapVisibleLineIds);
+    return computeLiveTrains(dayTrains, targetTime, mapVisibleLineIds, mapViewport, RailUtil);
     const windowMs = 30 * 60 * 1000;
     const result = [];
     dayTrains.forEach(train => {
@@ -772,6 +751,7 @@ function App() {
       panelCollapsed, togglePanel: () => setPanelCollapsed(!panelCollapsed),
       theme,
       toggleTheme: () => setTheme(t => t === 'dark' ? 'light' : 'dark'),
+      onOpenHelp: () => setShowHelp(true),
     }),
     React.createElement("div", { className: "main " + (panelCollapsed ? "panel-hidden" : "") },
       React.createElement("div", {
@@ -836,6 +816,7 @@ function App() {
       onCancel: cancelFavLimitPrompt,
       limit: FAV_LIMIT,
     }),
+    showHelp && React.createElement(HelpModal, { onClose: () => setShowHelp(false) }),
     React.createElement(NoticeStack, { notices, onDismiss: dismissNotice }),
   );
 }
@@ -875,20 +856,7 @@ function NoticeStack({ notices, onDismiss }) {
 // ============================================================
 // TOOLBAR
 // ============================================================
-function Toolbar({ region, switchRegion, onMenu, panelOpen, panelCollapsed, togglePanel, theme, toggleTheme }) {
-  const regions = [
-    ['taiwan',    '🇹🇼 台灣 Taiwan'],
-    ['japan',     '🇯🇵 日本 Japan'],
-    ['korea',     '🇰🇷 한국 Korea'],
-    ['hongkong',  '🇭🇰 香港 Hong Kong'],
-    ['china',     '🇨🇳 中國 China'],
-    ['singapore', '🇸🇬 新加坡 Singapore'],
-    ['malaysia',  '🇲🇾 馬來西亞 Malaysia'],
-    ['thailand',  '🇹🇭 泰國 Thailand'],
-    ['indonesia', '🇮🇩 Indonesia'],
-    ['philippines', '🇵🇭 Philippines'],
-    ['vietnam',   '🇻🇳 越南 Vietnam'],
-  ];
+function Toolbar({ region, switchRegion, onMenu, panelOpen, panelCollapsed, togglePanel, theme, toggleTheme, onOpenHelp }) {
   return React.createElement("header", { className: "toolbar" },
     React.createElement("button", {
       className: "tb-tool tb-menu-btn" + (panelOpen ? " active" : ""),
@@ -913,7 +881,7 @@ function Toolbar({ region, switchRegion, onMenu, panelOpen, panelCollapsed, togg
         value: region,
         onChange: (e) => switchRegion(e.target.value),
         "aria-label": "選擇地區",
-      }, regions.map(([k,label]) => React.createElement("option", { key: k, value: k }, label))),
+      }, REGION_GROUPS.map((group) => React.createElement("optgroup", { key: group.label, label: group.label }, group.regions.map(([k, label]) => React.createElement("option", { key: k, value: k }, label))))),
       React.createElement(Icon, { id: "me-chevron-down", size: 16 }),
     ),
     React.createElement("div", { className: "tb-spacer" }),
@@ -925,7 +893,7 @@ function Toolbar({ region, switchRegion, onMenu, panelOpen, panelCollapsed, togg
       "aria-label": theme === 'dark' ? "Switch to light mode" : "Switch to dark mode",
       "aria-pressed": theme === 'dark',
     }, React.createElement(Icon, { id: theme === 'dark' ? "me-moon" : "me-sun", size: 20 })),
-    React.createElement("button", { className: "tb-tool", title: "說明" },
+    React.createElement("button", { className: "tb-tool", type: "button", title: "說明與關於", "aria-label": "說明與關於", onClick: onOpenHelp },
       React.createElement(Icon, { id: "me-info", size: 20 })),
   );
 }
@@ -1279,7 +1247,8 @@ function Panel(props) {
     ),
 
     // ABOUT ME
-    React.createElement("div", { className: "panel-section about-me" },
+    // ABOUT ME (moved into HelpModal; kept hidden in controls panel to reduce clutter)
+    React.createElement("div", { className: "panel-section about-me hide" },
       React.createElement("div", { className: "ps-header" },
         React.createElement("div", { className: "ps-title" },
           React.createElement(Icon, { id: "me-info", size: 16 }),
@@ -1426,7 +1395,7 @@ function SearchBox({ region, onSelect }) {
   };
 
   return React.createElement("div", { className: "search-wrap" },
-    React.createElement(Icon, { id: "me-waypoint", size: 16 }),
+    null,
     React.createElement("svg", {
       className: "search-icon", width: 16, height: 16, viewBox: "0 0 24 24",
     }, React.createElement("path", {
@@ -1439,8 +1408,13 @@ function SearchBox({ region, onSelect }) {
       onChange: (e) => { setQ(e.target.value); setOpen(true); },
       onFocus: () => setOpen(true),
       onBlur: () => setTimeout(() => setOpen(false), 200),
+      onKeyDown: (e) => {
+        if (e.key === 'Escape') { setOpen(false); e.currentTarget.blur(); }
+        else if (e.key === 'Enter' && open && results.length > 0) { e.preventDefault(); choose(results[0]); }
+      },
+      "aria-label": "搜尋地點、地標、車站",
     }),
-    q && React.createElement("button", { className: "search-clear", onClick: () => { setQ(''); setResults([]); setErrorText(null); setLoading(false); } },
+    q && React.createElement("button", { className: "search-clear", type: "button", "aria-label": "清除搜尋", onClick: () => { setQ(''); setResults([]); setErrorText(null); setLoading(false); } },
       React.createElement(Icon, { id: "me-close", size: 12 })),
     open && (loading || results.length > 0 || errorText) && React.createElement("div", { className: "search-results" },
       loading
@@ -1466,6 +1440,8 @@ function SearchBox({ region, onSelect }) {
 // ============================================================
 function TimeSlider({ targetTime, setCustomTarget }) {
   const totalMin = targetTime.getHours() * 60 + targetTime.getMinutes();
+  const rafRef = useRef(null);
+  useEffect(() => () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); }, []);
   const pct = (totalMin / (24 * 60)) * 100;
   return React.createElement("div", { className: "time-slider" },
     React.createElement("div", { className: "time-slider-track" },
@@ -1478,6 +1454,9 @@ function TimeSlider({ targetTime, setCustomTarget }) {
         const v = parseInt(e.target.value, 10);
         const nd = new Date(targetTime);
         nd.setHours(Math.floor(v/60), v % 60, 0, 0);
+        if (rafRef.current) cancelAnimationFrame(rafRef.current);
+        rafRef.current = requestAnimationFrame(() => { rafRef.current = null; setCustomTarget(nd); });
+        return;
         setCustomTarget(nd);
       },
     }),
@@ -1586,7 +1565,7 @@ function FavItem({ fav, editing, onPick, onCopy, onRemove, onStartEdit, onCancel
 function FavLimitModal({ pending, favorites, onReplace, onCancel, limit }) {
   return React.createElement("div", { className: "fav-modal-backdrop", onClick: onCancel },
     React.createElement("div", {
-      className: "fav-modal",
+      className: "fav-modal", role: "dialog", "aria-modal": "true", "aria-label": `收藏已達上限 ${limit} 個`,
       onClick: (e) => e.stopPropagation(),
     },
       React.createElement("div", { className: "fav-modal-header" },
