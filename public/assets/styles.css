@@ -1843,4 +1843,36 @@ body.sheet-resizing .leaflet-container { pointer-events: none; }
   padding: 1px 5px;
   line-height: 1.2;
 }
+.train-card:focus-visible {
+  outline: 2px solid var(--me-accent-primary);
+  outline-offset: 2px;
+}
+.tc-dir {
+  max-width: 116px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Unified keyboard focus rings across interactive controls */
+.tb-tool:focus-visible,
+.tb-region-select select:focus-visible,
+.btn-soft:focus-visible,
+.chip:focus-visible,
+.pill:focus-visible,
+.search-input:focus-visible,
+.search-clear:focus-visible,
+.fav-item:focus-visible,
+.fav-edit:focus-visible,
+.fav-copy:focus-visible,
+.fav-remove:focus-visible,
+.fav-modal-item:focus-visible,
+.fav-modal-close:focus-visible,
+.modal-action:focus-visible,
+.modal-close:focus-visible,
+.notice-action:focus-visible,
+.notice-dismiss:focus-visible,
+.map-btn:focus-visible {
+  outline: 2px solid var(--me-accent-primary);
+  outline-offset: 2px;
+}
 

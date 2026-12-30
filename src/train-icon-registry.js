@@ -117,6 +117,7 @@ const lineOverrideSpecs = [
   ["korea", "Incheon-Metro-1", 0, "korea-incheon-metro-1-line-1.png", "metro"],
   ["korea", "Incheon-Metro-2", 0, "korea-incheon-metro-2-line-2.png", "lrt"],
   ["korea", "AREX", 0, "korea-arex-arex.png", "express"],
+  ["korea", "AREX", 1, "korea-arex-arex.png", "express"],
   ["korea", "Gimpo-Goldline", 0, "korea-gimpo-goldline-goldline.png", "lrt"],
   ["korea", "Daegu-Metro-1", 0, "korea-daegu-metro-1-line-1.png", "metro"],
   ["korea", "Daegu-Metro-2", 0, "korea-daegu-metro-2-line-2.png", "metro"],
@@ -205,6 +206,24 @@ const lineOverrideSpecs = [
   ["vietnam", "HCMC-Metro-1", 0, "vietnam-hcmc-metro-1-metro-1.png", "metro"],
   ["vietnam", "Hanoi-Metro-2A", 0, "vietnam-hanoi-metro-2a-metro-2a.png", "metro"],
   ["vietnam", "Hanoi-Metro-3", 0, "vietnam-hanoi-metro-3-metro-3.png", "metro"],
+
+  ["germany", "ICE-Berlin-Munich", 0, "germany-ice-berlin-munich-ice-sprinter.png", "shinkansen"],
+  ["germany", "ICE-Berlin-Munich", 1, "germany-ice-berlin-munich-ice.png", "shinkansen"],
+
+  ["france", "TGV-Paris-Lyon", 0, "france-tgv-paris-lyon-tgv-inoui.png", "shinkansen"],
+  ["france", "TGV-Paris-Lyon", 1, "france-tgv-paris-lyon-tgv.png", "shinkansen"],
+
+  ["uk", "ECML-London-Edinburgh", 0, "uk-ecml-london-edinburgh-lner-azuma.png", "shinkansen"],
+  ["uk", "ECML-London-Edinburgh", 1, "uk-ecml-london-edinburgh-lner.png", "express"],
+
+  ["netherlands", "NS-ICD-HSL-Zuid", 0, "netherlands-ns-icd-hsl-zuid-ic-direct.png", "shinkansen"],
+  ["netherlands", "NS-ICD-HSL-Zuid", 1, "netherlands-ns-icd-hsl-zuid-icng.png", "express"],
+
+  ["india", "IR-Rajdhani-Delhi-Mumbai", 0, "india-ir-rajdhani-delhi-mumbai-tejas-rajdhani.png", "express"],
+  ["india", "IR-Rajdhani-Delhi-Mumbai", 1, "india-ir-rajdhani-delhi-mumbai-superfast.png", "limited"],
+
+  ["scandinavia", "SJ-Stockholm-Copenhagen", 0, "scandinavia-sj-stockholm-copenhagen-sj-x-2000.png", "shinkansen"],
+  ["scandinavia", "SJ-Stockholm-Copenhagen", 1, "scandinavia-sj-stockholm-copenhagen-sj-intercity.png", "express"],
 ];
 
 export const TRAIN_ICON_REGISTRY = {

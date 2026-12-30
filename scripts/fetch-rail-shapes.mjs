@@ -38,7 +38,9 @@ const SKIP_JP = args.has("--skip-jp");
 const PRETTY = args.has("--pretty");
 
 const LINE_OUTPUT_OPTIONS = {
-  "THSR": { snapStationCoordsOverKm: 1.0 },
+  "THSR": { trimToStations: true, snapStationCoordsOverKm: 1.0 },
+  "TRA-Coast": { trimToStations: true },
+  "TRA-East": { trimToStations: true },
   "TRA-Pingxi": { trimToStations: true, snapStationCoordsOverKm: 0.2 },
   "TRA-Neiwan": { trimToStations: true, snapStationCoordsOverKm: 0.2 },
   "TRA-Jiji": { trimToStations: true, snapStationCoordsOverKm: 0.2 },
@@ -519,18 +521,21 @@ const OSM_LINE_MAP = {
   "KTX-Honam": {
     name: "KTX Honam Line (Yongsan-Mokpo)",
     relationIds: [11214334, 6095809, 6094787],
+    trimToStations: true,
     corridor: { corridorKm: 3.0, sampleKm: 0.25 },
     snapStationCoordsOverKm: 1.0,
   },
   "KTX-Jeolla": {
     name: "KTX Jeolla Line (Yongsan-Yeosu EXPO)",
     relationIds: [11214334, 6095809, 6096342],
+    trimToStations: true,
     corridor: { corridorKm: 3.0, sampleKm: 0.25 },
     snapStationCoordsOverKm: 1.0,
   },
   "KTX-Gyeongjeon": {
     name: "KTX Gyeongjeon Line (Seoul-Jinju)",
     relationIds: [11214334, 8839114],
+    trimToStations: true,
     corridor: { corridorKm: 3.0, sampleKm: 0.25 },
     snapStationCoordsOverKm: 1.0,
   },
@@ -589,6 +594,7 @@ const OSM_LINE_MAP = {
   "SRT-Gyeongjeon": {
     name: "SRT Gyeongjeon Line (Suseo-Jinju)",
     relationIds: [6096884, 6094351, 8842494, 8839114],
+    trimToStations: true,
     corridor: { corridorKm: 2.0, sampleKm: 0.25 },
     snapStationCoordsOverKm: 1.0,
   },
@@ -944,6 +950,73 @@ const OSM_LINE_MAP = {
     orderStationKms: true,
     stationStops: {},
     snapStationCoordsOverKm: 0.5,
+  },
+
+  // Germany.
+  "ICE-Berlin-Munich": {
+    name: "ICE 29 Berlin–Erfurt–Munich (VDE 8)",
+    relationIds: [7796142],
+    useOsmApi: true,
+    trimToStations: true,
+    orderStationKms: true,
+    snapStationCoordsOverKm: 0.5,
+    maxShapeSegmentKm: 1.0,
+  },
+
+  // France.
+  "TGV-Paris-Lyon": {
+    name: "TGV 505 Paris Gare de Lyon–Lyon Perrache (LGV Sud-Est)",
+    relationIds: [3227018],
+    useOsmApi: true,
+    corridor: { corridorKm: 45.0, sampleKm: 0.4 },
+    trimToStations: true,
+    orderStationKms: true,
+    snapStationCoordsOverKm: 0.5,
+    maxShapeSegmentKm: 1.0,
+  },
+
+  // United Kingdom.
+  "ECML-London-Edinburgh": {
+    name: "East Coast Main Line (London King's Cross–Edinburgh Waverley)",
+    relationIds: [10919605],
+    useOsmApi: true,
+    trimToStations: true,
+    orderStationKms: true,
+    snapStationCoordsOverKm: 0.5,
+    maxShapeSegmentKm: 1.0,
+  },
+
+  // Netherlands.
+  "NS-ICD-HSL-Zuid": {
+    name: "NS Intercity Direct (Breda–Amersfoort Schothorst)",
+    relationIds: [5189985],
+    useOsmApi: true,
+    trimToStations: true,
+    orderStationKms: true,
+    snapStationCoordsOverKm: 0.5,
+    maxShapeSegmentKm: 1.0,
+  },
+
+  // India.
+  "IR-Rajdhani-Delhi-Mumbai": {
+    name: "Mumbai–New Delhi Rajdhani Express 12952",
+    relationIds: [11137260],
+    useOsmApi: true,
+    trimToStations: true,
+    orderStationKms: true,
+    snapStationCoordsOverKm: 0.5,
+    maxShapeSegmentKm: 1.0,
+  },
+
+  // Scandinavia.
+  "SJ-Stockholm-Copenhagen": {
+    name: "SJ Southern Main Line (København–Stockholm)",
+    relationIds: [8859137],
+    useOsmApi: true,
+    trimToStations: true,
+    orderStationKms: true,
+    snapStationCoordsOverKm: 0.5,
+    maxShapeSegmentKm: 1.0,
   },
 };
 
@@ -1740,6 +1813,7 @@ async function overpassQuery(query) {
             accept: "application/json",
           },
           body: "data=" + encodeURIComponent(query),
+          signal: AbortSignal.timeout(20000),
         });
         if (res.ok) return res.json();
         lastErr = new Error(`${url} → ${res.status}`);
@@ -1759,6 +1833,26 @@ async function overpassQuery(query) {
   throw lastErr || new Error("All Overpass endpoints failed");
 }
 
+async function osmApiRelationFull(relationIds) {
+  const merged = new Map();
+  for (const id of relationIds) {
+    const url = `https://api.openstreetmap.org/api/0.6/relation/${id}/full.json`;
+    const res = await fetch(url, {
+      headers: {
+        "user-agent": "railway-elf-shape-fetcher/1.0 (build-time tool)",
+        accept: "application/json",
+      },
+      signal: AbortSignal.timeout(30000),
+    });
+    if (!res.ok) throw new Error(`OSM API ${url} → ${res.status}`);
+    const data = await res.json();
+    for (const el of data.elements || []) {
+      merged.set(`${el.type}:${el.id}`, el);
+    }
+  }
+  return { elements: [...merged.values()] };
+}
+
 async function fetchOsmShape(internalId, cfg, stations) {
   const relClause = cfg.relationIds.map(id => `relation(${id});`).join("");
   // `>>` (recurse-down full) drills through route_master → sub-routes → ways → nodes
@@ -1768,7 +1862,15 @@ async function fetchOsmShape(internalId, cfg, stations) {
   const cacheKey = `osm:${internalId}:${cfg.relationIds.sort().join(",")}`;
   const json = await fetchJsonCached(
     cacheKey, `OSM ${internalId}`,
-    () => overpassQuery(query),
+    async () => {
+      if (cfg.useOsmApi) return osmApiRelationFull(cfg.relationIds);
+      try {
+        return await overpassQuery(query);
+      } catch (err) {
+        console.warn(`[OSM] ${internalId}: Overpass failed (${err.message}), falling back to OSM API 0.6`);
+        return osmApiRelationFull(cfg.relationIds);
+      }
+    },
     { attempts: 1 }, // overpassQuery already loops 4 endpoints × 2 retries
   );
 

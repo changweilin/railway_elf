@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { mockMapTiles } from './helpers.mjs';
 
 test('custom time persists across now/custom toggling', async ({ page }) => {
+  await mockMapTiles(page);
   await page.goto('/');
   await expect(page.locator('#app .toolbar')).toBeVisible();
 

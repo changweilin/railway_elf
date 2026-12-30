@@ -2950,7 +2950,7 @@ export const RAIL_DATA = {
       { line: "Seoul-Metro-7",  type: "7호선",  badge: "7",      badgeColor: "#747F00", speed: 40, interval: 4,  accel: 1.00, decel: 1.10, aLat: 0.95, dwellSec: 25 },
       { line: "Seoul-Metro-8",  type: "8호선",  badge: "8",      badgeColor: "#E6186C", speed: 40, interval: 4,  accel: 1.00, decel: 1.10, aLat: 0.95, dwellSec: 25 },
       { line: "Seoul-Metro-9",  type: "9호선",  badge: "9",      badgeColor: "#BDB092", speed: 40, interval: 4,  accel: 1.00, decel: 1.10, aLat: 0.95, dwellSec: 25 },
-      { line: "Seoul-Metro-9",  type: "Line 9 Fast",  badge: "9F", badgeColor: "#BDB092", speed: 40, interval: 22, accel: 1.00, decel: 1.10, aLat: 0.95, dwellSec: 25, stationIdxStart: 0, stationIdxEnd: 21 },
+      { line: "Seoul-Metro-9",  type: "Line 9 Fast",  badge: "9F", badgeColor: "#BDB092", speed: 65, interval: 8,  accel: 1.00, decel: 1.10, aLat: 0.95, dwellSec: 25, stopIndices: [1, 4, 6, 9, 12, 14, 16, 19, 22, 24, 26, 28, 29, 32, 35, 37] },
       { line: "Seoul-Metro-9",  type: "Line 9 Slow",  badge: "9S", badgeColor: "#BDB092", speed: 40, interval: 24, accel: 1.00, decel: 1.10, aLat: 0.95, dwellSec: 25, stationIdxStart: 0, stationIdxEnd: 21 },
       { line: "Ui-LRT",         type: "우이신설선", badge: "UI", badgeColor: "#BACC50", speed: 70, interval: 4,  accel: 1.00, decel: 1.10, aLat: 0.95, dwellSec: 25 },
       { line: "Sillim-LRT",     type: "신림선", badge: "SL",     badgeColor: "#6789CA", speed: 70, interval: 4,  accel: 1.00, decel: 1.10, aLat: 0.95, dwellSec: 25 },
@@ -2968,6 +2968,7 @@ export const RAIL_DATA = {
       { line: "Incheon-Metro-1", type: "1호선", badge: "I1",     badgeColor: "#B4C7E7", speed: 40, interval: 5,  accel: 1.00, decel: 1.10, aLat: 0.95, dwellSec: 25 },
       { line: "Incheon-Metro-2", type: "2호선", badge: "I2",     badgeColor: "#F4A462", speed: 70, interval: 4,  accel: 1.00, decel: 1.10, aLat: 0.95, dwellSec: 25 },
       { line: "AREX",           type: "AREX",   badge: "A",      badgeColor: "#0079ac", speed: 90, interval: 8,  accel: 0.85, decel: 0.95, aLat: 0.85, dwellSec: 30 },
+      { line: "AREX",           type: "AREX 직통", badge: "A직통", badgeColor: "#f97316", speed: 110, interval: 40, accel: 0.90, decel: 0.95, aLat: 0.85, dwellSec: 45, stopIndices: [0, 12, 13] },
       { line: "Gimpo-Goldline", type: "골드라인", badge: "G",    badgeColor: "#ad8605", speed: 80, interval: 3,  accel: 1.00, decel: 1.10, aLat: 0.95, dwellSec: 25 },
       { line: "Daegu-Metro-1",  type: "1호선",  badge: "1",      badgeColor: "#EF5E37", speed: 40, interval: 5,  accel: 1.00, decel: 1.10, aLat: 0.95, dwellSec: 25 },
       { line: "Daegu-Metro-2",  type: "2호선",  badge: "2",      badgeColor: "#33AA46", speed: 40, interval: 5,  accel: 1.00, decel: 1.10, aLat: 0.95, dwellSec: 25 },
@@ -4112,8 +4113,8 @@ export const RAIL_DATA = {
       { line: "KL-MRT-Kajang",   type: "MRT",  badge: "MRT", badgeColor: "#16a34a", speed: 45, interval: 4, accel: 1.00, decel: 1.10, aLat: 0.95, dwellSec: 25 },
       { line: "KL-MRT-Putrajaya", type: "PYL",  badge: "PYL", badgeColor: "#ffcc00", speed: 45, interval: 4, accel: 1.00, decel: 1.10, aLat: 0.95, dwellSec: 25 },
       { line: "KL-Monorail",     type: "MRL",  badge: "MRL", badgeColor: "#84bd00", speed: 38, interval: 7, accel: 1.00, decel: 1.10, aLat: 0.95, dwellSec: 25 },
-      { line: "ERL-KLIA-Transit", type: "ERL",  badge: "ERL", badgeColor: "#7c3aed", speed: 90, interval: 20, accel: 0.80, decel: 0.90, aLat: 0.85, dwellSec: 45 },
-      { line: "ERL-KLIA-Ekspres", type: "ERL",  badge: "ERL", badgeColor: "#7c3aed", speed: 120, interval: 20, accel: 0.80, decel: 0.90, aLat: 0.85, dwellSec: 45 },
+      { line: "ERL-KLIA-Transit", type: "ERL",  badge: "ERL", badgeColor: "#7c3aed", speed: 90, interval: 20, accel: 0.80, decel: 0.90, aLat: 0.85, dwellSec: 45, serviceStartMin: 5 * 60, serviceEndMin: 24 * 60 },
+      { line: "ERL-KLIA-Ekspres", type: "ERL",  badge: "ERL", badgeColor: "#7c3aed", speed: 120, interval: 20, accel: 0.80, decel: 0.90, aLat: 0.85, dwellSec: 45, serviceStartMin: 5 * 60, serviceEndMin: 23 * 60 },
       { line: "KTM-Komuter-Batu-Caves-Pulau-Sebang", type: "KTM", badge: "KTM", badgeColor: "#1964b7", speed: 90, interval: 20, accel: 0.75, decel: 0.85, aLat: 0.75, dwellSec: 35 },
       { line: "KTM-Komuter-Tanjung-Malim-Port-Klang", type: "KTM", badge: "KTM", badgeColor: "#d71920", speed: 90, interval: 20, accel: 0.75, decel: 0.85, aLat: 0.75, dwellSec: 35 },
     ],
@@ -4637,6 +4638,190 @@ export const RAIL_DATA = {
       { line: "Hanoi-Metro-2A", type: "Metro 2A", badge: "2A", badgeColor: "#16a34a", speed: 35, interval: 6, accel: 1.00, decel: 1.10, aLat: 0.95, dwellSec: 25 },
     ],
   },
+
+  germany: {
+    label: "Deutschland Germany",
+    center: [50.35, 11.7],
+    zoom: 6,
+    lines: [
+      {
+        id: "ICE-Berlin-Munich",
+        name: "ICE 柏林–慕尼黑幹線",
+        nameEn: "ICE Berlin–Munich (VDE 8)",
+        color: "#ec0016",
+        category: "HSR",
+        directions: { up: "北上 Nordwärts (往 Berlin)", down: "南下 Südwärts (往 München)" },
+        stations: [
+          { name: "Berlin Gesundbrunnen", lat: 52.54887, lng: 13.38945, km: 0,   dwellSec: 60 },
+          { name: "Berlin Hbf",           lat: 52.52599, lng: 13.36871, km: 4,   dwellSec: 120 },
+          { name: "Berlin Südkreuz",      lat: 52.47477, lng: 13.36490, km: 10,  dwellSec: 60 },
+          { name: "Halle (Saale) Hbf",    lat: 51.47704, lng: 11.98707, km: 168, dwellSec: 90 },
+          { name: "Erfurt Hbf",           lat: 50.97262, lng: 11.03812, km: 260, dwellSec: 90 },
+          { name: "Bamberg",              lat: 49.90062, lng: 10.89971, km: 391, dwellSec: 60 },
+          { name: "Nürnberg Hbf",         lat: 49.44535, lng: 11.08225, km: 453, dwellSec: 120 },
+          { name: "Ingolstadt Hbf",       lat: 48.74443, lng: 11.43735, km: 543, dwellSec: 60 },
+          { name: "München Hbf",          lat: 48.14051, lng: 11.55750, km: 624, dwellSec: 120 },
+        ],
+      },
+    ],
+    trainTemplates: [
+      { line: "ICE-Berlin-Munich", type: "ICE Sprinter", badge: "ICE-S", badgeColor: "#ec0016", speed: 290, interval: 60, accel: 0.72, decel: 0.70, aLat: 0.85, dwellSec: 90, stopIndices: [0, 1, 2, 3, 4, 6, 8] },
+      { line: "ICE-Berlin-Munich", type: "ICE",          badge: "ICE",   badgeColor: "#b91c1c", speed: 250, interval: 30, accel: 0.72, decel: 0.70, aLat: 0.85, dwellSec: 60 },
+    ],
+  },
+
+  france: {
+    label: "France",
+    center: [47.3, 3.6],
+    zoom: 6,
+    lines: [
+      {
+        id: "TGV-Paris-Lyon",
+        name: "TGV 巴黎–里昂 (LGV Sud-Est)",
+        nameEn: "TGV Paris–Lyon (LGV Sud-Est)",
+        color: "#9f1239",
+        category: "HSR",
+        directions: { up: "北上 Nord (往 Paris)", down: "南下 Sud (往 Lyon)" },
+        stations: [
+          { name: "Paris Gare de Lyon", lat: 48.84423, lng: 2.37410, km: 0,   dwellSec: 120 },
+          { name: "Le Creusot TGV",     lat: 46.76531, lng: 4.49950, km: 303, dwellSec: 60 },
+          { name: "Mâcon-Loché TGV",    lat: 46.28270, lng: 4.77856, km: 369, dwellSec: 60 },
+          { name: "Lyon Part-Dieu",     lat: 45.76055, lng: 4.86012, km: 427, dwellSec: 120 },
+          { name: "Lyon Perrache",      lat: 45.74822, lng: 4.82553, km: 433, dwellSec: 90 },
+        ],
+      },
+    ],
+    trainTemplates: [
+      { line: "TGV-Paris-Lyon", type: "TGV INOUI", badge: "INOUI", badgeColor: "#9f1239", speed: 295, interval: 30, accel: 0.72, decel: 0.70, aLat: 0.85, dwellSec: 90, stopIndices: [0, 3, 4] },
+      { line: "TGV-Paris-Lyon", type: "TGV",       badge: "TGV",   badgeColor: "#0284c7", speed: 270, interval: 60, accel: 0.72, decel: 0.70, aLat: 0.85, dwellSec: 60 },
+    ],
+  },
+
+  uk: {
+    label: "United Kingdom",
+    center: [53.75, -1.45],
+    zoom: 6,
+    lines: [
+      {
+        id: "ECML-London-Edinburgh",
+        name: "東海岸主線 (LNER 倫敦–愛丁堡)",
+        nameEn: "East Coast Main Line (London–Edinburgh)",
+        color: "#ce0e2d",
+        category: "HSR",
+        directions: { up: "南下 Southbound (往 London)", down: "北上 Northbound (往 Edinburgh)" },
+        stations: [
+          { name: "London King's Cross", lat: 51.53116, lng: -0.12340, km: 0,   dwellSec: 120 },
+          { name: "Newark Northgate",    lat: 53.08203, lng: -0.79990, km: 193, dwellSec: 60 },
+          { name: "Doncaster",           lat: 53.52201, lng: -1.13999, km: 251, dwellSec: 60 },
+          { name: "York",                lat: 53.95724, lng: -1.09383, km: 303, dwellSec: 90 },
+          { name: "Northallerton",       lat: 54.33323, lng: -1.44184, km: 351, dwellSec: 60 },
+          { name: "Darlington",          lat: 54.52084, lng: -1.54698, km: 374, dwellSec: 60 },
+          { name: "Durham",              lat: 54.77968, lng: -1.58170, km: 409, dwellSec: 60 },
+          { name: "Newcastle",           lat: 54.96828, lng: -1.61751, km: 432, dwellSec: 120 },
+          { name: "Alnmouth",            lat: 55.39303, lng: -1.63719, km: 489, dwellSec: 60 },
+          { name: "Edinburgh Waverley",  lat: 55.95170, lng: -3.18913, km: 632, dwellSec: 120 },
+        ],
+      },
+    ],
+    trainTemplates: [
+      { line: "ECML-London-Edinburgh", type: "LNER Azuma", badge: "AZUMA", badgeColor: "#ce0e2d", speed: 200, interval: 60, accel: 0.72, decel: 0.70, aLat: 0.85, dwellSec: 90, stopIndices: [0, 3, 7, 9] },
+      { line: "ECML-London-Edinburgh", type: "LNER",       badge: "LNER",  badgeColor: "#991b1b", speed: 185, interval: 30, accel: 0.72, decel: 0.70, aLat: 0.85, dwellSec: 60 },
+    ],
+  },
+
+  netherlands: {
+    label: "Nederland Netherlands",
+    center: [52.05, 4.90],
+    zoom: 8,
+    lines: [
+      {
+        id: "NS-ICD-HSL-Zuid",
+        name: "NS 南方高鐵線 (Intercity Direct)",
+        nameEn: "NS Intercity Direct (HSL-Zuid)",
+        color: "#003082",
+        category: "HSR",
+        directions: { up: "南下 Zuidwaarts (往 Breda)", down: "北上 Noordwaarts (往 Amersfoort)" },
+        stations: [
+          { name: "Breda",                 lat: 51.59556, lng: 4.77998, km: 0,   dwellSec: 90 },
+          { name: "Rotterdam Centraal",    lat: 51.92536, lng: 4.46875, km: 48,  dwellSec: 120 },
+          { name: "Schiphol Airport",      lat: 52.30945, lng: 4.76259, km: 103, dwellSec: 90 },
+          { name: "Amsterdam Zuid",        lat: 52.33856, lng: 4.87108, km: 112, dwellSec: 90 },
+          { name: "Duivendrecht",          lat: 52.32346, lng: 4.93664, km: 117, dwellSec: 60 },
+          { name: "Hilversum",             lat: 52.22651, lng: 5.18156, km: 137, dwellSec: 60 },
+          { name: "Amersfoort Centraal",   lat: 52.15322, lng: 5.37042, km: 153, dwellSec: 90 },
+          { name: "Amersfoort Schothorst", lat: 52.17482, lng: 5.40393, km: 156, dwellSec: 90 },
+        ],
+      },
+    ],
+    trainTemplates: [
+      { line: "NS-ICD-HSL-Zuid", type: "IC Direct", badge: "ICD",  badgeColor: "#003082", speed: 200, interval: 15, accel: 0.80, decel: 0.80, aLat: 0.85, dwellSec: 60, stopIndices: [0, 1, 2, 3] },
+      { line: "NS-ICD-HSL-Zuid", type: "ICNG",      badge: "ICNG", badgeColor: "#eab308", speed: 180, interval: 30, accel: 0.80, decel: 0.80, aLat: 0.85, dwellSec: 60 },
+    ],
+  },
+
+  india: {
+    label: "भारत India",
+    center: [23.8, 75.0],
+    zoom: 5,
+    lines: [
+      {
+        id: "IR-Rajdhani-Delhi-Mumbai",
+        name: "德里–孟買拉賈尼幹線 (Rajdhani)",
+        nameEn: "Mumbai–New Delhi Rajdhani Corridor",
+        color: "#dc2626",
+        category: "Intercity",
+        directions: { up: "北上 Up (往 New Delhi)", down: "南下 Down (往 Mumbai Central)" },
+        stations: [
+          { name: "New Delhi",         lat: 28.64241, lng: 77.21991, km: 0,    dwellSec: 180 },
+          { name: "Kota Junction",     lat: 25.22437, lng: 75.88123, km: 465,  dwellSec: 180 },
+          { name: "Nagda Junction",    lat: 23.45610, lng: 75.41247, km: 690,  dwellSec: 120 },
+          { name: "Ratlam Junction",   lat: 23.34019, lng: 75.05027, km: 732,  dwellSec: 120 },
+          { name: "Vadodara Junction", lat: 22.30990, lng: 73.18078, km: 993,  dwellSec: 180 },
+          { name: "Surat",             lat: 21.20520, lng: 72.84090, km: 1123, dwellSec: 120 },
+          { name: "Borivali",          lat: 19.22821, lng: 72.85687, km: 1356, dwellSec: 120 },
+          { name: "Mumbai Central",    lat: 18.97009, lng: 72.81931, km: 1387, dwellSec: 180 },
+        ],
+      },
+    ],
+    trainTemplates: [
+      { line: "IR-Rajdhani-Delhi-Mumbai", type: "Tejas Rajdhani", badge: "RAJ", badgeColor: "#dc2626", speed: 130, interval: 90, accel: 0.55, decel: 0.65, aLat: 0.75, dwellSec: 150, stopIndices: [0, 1, 4, 5, 7] },
+      { line: "IR-Rajdhani-Delhi-Mumbai", type: "Superfast",      badge: "SF",  badgeColor: "#1d4ed8", speed: 110, interval: 60, accel: 0.50, decel: 0.60, aLat: 0.75, dwellSec: 120 },
+    ],
+  },
+
+  scandinavia: {
+    label: "Skandinavien Scandinavia",
+    center: [57.5, 15.3],
+    zoom: 6,
+    lines: [
+      {
+        id: "SJ-Stockholm-Copenhagen",
+        name: "SJ 南方幹線 (斯德哥爾摩–哥本哈根)",
+        nameEn: "SJ Southern Main Line (Stockholm–Copenhagen)",
+        color: "#007a3d",
+        category: "HSR",
+        directions: { up: "南下 Söderut (往 København)", down: "北上 Norrut (往 Stockholm)" },
+        stations: [
+          { name: "København H",                 lat: 55.67022, lng: 12.56696, km: 0,   dwellSec: 120 },
+          { name: "Københavns Lufthavn Kastrup", lat: 55.62954, lng: 12.64942, km: 12,  dwellSec: 60 },
+          { name: "Malmö C",                     lat: 55.60975, lng: 13.00083, km: 42,  dwellSec: 120 },
+          { name: "Lund C",                      lat: 55.70677, lng: 13.18634, km: 58,  dwellSec: 60 },
+          { name: "Hässleholm",                  lat: 56.15863, lng: 13.76359, km: 125, dwellSec: 60 },
+          { name: "Alvesta",                     lat: 56.89887, lng: 14.55717, km: 223, dwellSec: 60 },
+          { name: "Nässjö C",                    lat: 57.65232, lng: 14.69379, km: 310, dwellSec: 60 },
+          { name: "Mjölby",                      lat: 58.32283, lng: 15.13209, km: 399, dwellSec: 60 },
+          { name: "Linköping C",                 lat: 58.41621, lng: 15.62617, km: 431, dwellSec: 90 },
+          { name: "Norrköping C",                lat: 58.59662, lng: 16.18171, km: 477, dwellSec: 90 },
+          { name: "Södertälje syd",             lat: 59.16321, lng: 17.64752, km: 617, dwellSec: 60 },
+          { name: "Stockholm Central",          lat: 59.32970, lng: 18.05658, km: 655, dwellSec: 120 },
+        ],
+      },
+    ],
+    trainTemplates: [
+      { line: "SJ-Stockholm-Copenhagen", type: "SJ X 2000",    badge: "X2000", badgeColor: "#007a3d", speed: 200, interval: 60, accel: 0.72, decel: 0.70, aLat: 0.90, dwellSec: 90, stopIndices: [0, 1, 2, 3, 5, 8, 9, 11] },
+      { line: "SJ-Stockholm-Copenhagen", type: "SJ InterCity", badge: "SJ IC", badgeColor: "#1e293b", speed: 160, interval: 60, accel: 0.65, decel: 0.70, aLat: 0.80, dwellSec: 60 },
+    ],
+  },
 };
 
 const RAIL_SHAPE_LOADERS = {
@@ -4651,6 +4836,12 @@ const RAIL_SHAPE_LOADERS = {
   indonesia: () => import("./rail-shapes/indonesia.generated.js"),
   philippines: () => import("./rail-shapes/philippines.generated.js"),
   vietnam:   () => import("./rail-shapes/vietnam.generated.js"),
+  germany:   () => import("./rail-shapes/germany.generated.js"),
+  france:    () => import("./rail-shapes/france.generated.js"),
+  uk:          () => import("./rail-shapes/uk.generated.js"),
+  netherlands: () => import("./rail-shapes/netherlands.generated.js"),
+  india:       () => import("./rail-shapes/india.generated.js"),
+  scandinavia: () => import("./rail-shapes/scandinavia.generated.js"),
 };
 
 const loadedShapeRegions = new Set();

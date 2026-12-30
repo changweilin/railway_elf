@@ -130,6 +130,24 @@ const VISUALS = {
   "vietnam|HCMC-Metro-1|Metro 1": { shape: "metro", body: "#f8fafc", accent: "#dc2626", band: "#dc2626" },
   "vietnam|Hanoi-Metro-2A|Metro 2A": { shape: "metro", body: "#f8fafc", accent: "#16a34a", band: "#16a34a" },
   "vietnam|Hanoi-Metro-3|Metro 3": { shape: "metro", body: "#f8fafc", accent: "#f59e0b", band: "#f59e0b" },
+
+  "germany|ICE-Berlin-Munich|ICE Sprinter": { shape: "shinkansen", body: "#f8fafc", accent: "#ec0016", accent2: "#111827" },
+  "germany|ICE-Berlin-Munich|ICE": { shape: "shinkansen", body: "#f8fafc", accent: "#dc2626", accent2: "#64748b" },
+
+  "france|TGV-Paris-Lyon|TGV INOUI": { shape: "shinkansen", body: "#f8fafc", accent: "#9f1239", accent2: "#1e293b" },
+  "france|TGV-Paris-Lyon|TGV": { shape: "shinkansen", body: "#f8fafc", accent: "#0284c7", accent2: "#334155" },
+
+  "uk|ECML-London-Edinburgh|LNER Azuma": { shape: "shinkansen", body: "#f8fafc", accent: "#ce0e2d", accent2: "#111827" },
+  "uk|ECML-London-Edinburgh|LNER": { shape: "express", body: "#f8fafc", accent: "#991b1b", accent2: "#475569" },
+
+  "netherlands|NS-ICD-HSL-Zuid|IC Direct": { shape: "shinkansen", body: "#facc15", accent: "#003082", accent2: "#1e3a8a" },
+  "netherlands|NS-ICD-HSL-Zuid|ICNG": { shape: "express", body: "#f8fafc", accent: "#003082", accent2: "#eab308" },
+
+  "india|IR-Rajdhani-Delhi-Mumbai|Tejas Rajdhani": { shape: "express", body: "#f8fafc", accent: "#dc2626", accent2: "#f59e0b" },
+  "india|IR-Rajdhani-Delhi-Mumbai|Superfast": { shape: "classic", body: "#eff6ff", accent: "#1d4ed8", accent2: "#38bdf8" },
+
+  "scandinavia|SJ-Stockholm-Copenhagen|SJ X 2000": { shape: "shinkansen", body: "#e2e8f0", accent: "#0f172a", accent2: "#007a3d" },
+  "scandinavia|SJ-Stockholm-Copenhagen|SJ InterCity": { shape: "express", body: "#f8fafc", accent: "#007a3d", accent2: "#334155" },
 };
 
 const outline = "#1f2937";

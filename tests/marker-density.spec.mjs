@@ -99,6 +99,8 @@ async function zoomOutUntilLabelsHidden(page) {
     const metrics = await collectMarkerMetrics(page);
     if (metrics.visibleLabelCount === 0) return metrics;
     await zoomOut.click();
+    // Allow Leaflet's ~250 ms zoom animation + 120 ms viewport debounce to settle before next click.
+    await page.waitForTimeout(400);
   }
   await expect.poll(async () => (await collectMarkerMetrics(page)).visibleLabelCount, {
     timeout: 5_000,

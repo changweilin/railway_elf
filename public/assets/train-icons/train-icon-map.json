@@ -258,6 +258,10 @@
       "icon": "assets/train-icons/korea-arex-arex.png",
       "kind": "express"
     },
+    "korea|AREX|AREX 직통": {
+      "icon": "assets/train-icons/korea-arex-arex.png",
+      "kind": "express"
+    },
     "korea|Gimpo-Goldline|골드라인": {
       "icon": "assets/train-icons/korea-gimpo-goldline-goldline.png",
       "kind": "lrt"
@@ -577,7 +581,54 @@
     "vietnam|Hanoi-Metro-3|Metro 3": {
       "icon": "assets/train-icons/vietnam-hanoi-metro-3-metro-3.png",
       "kind": "metro"
+    },
+    "germany|ICE-Berlin-Munich|ICE Sprinter": {
+      "icon": "assets/train-icons/germany-ice-berlin-munich-ice-sprinter.png",
+      "kind": "shinkansen"
+    },
+    "germany|ICE-Berlin-Munich|ICE": {
+      "icon": "assets/train-icons/germany-ice-berlin-munich-ice.png",
+      "kind": "shinkansen"
+    },
+    "france|TGV-Paris-Lyon|TGV INOUI": {
+      "icon": "assets/train-icons/france-tgv-paris-lyon-tgv-inoui.png",
+      "kind": "shinkansen"
+    },
+    "france|TGV-Paris-Lyon|TGV": {
+      "icon": "assets/train-icons/france-tgv-paris-lyon-tgv.png",
+      "kind": "shinkansen"
+    },
+    "uk|ECML-London-Edinburgh|LNER Azuma": {
+      "icon": "assets/train-icons/uk-ecml-london-edinburgh-lner-azuma.png",
+      "kind": "shinkansen"
+    },
+    "uk|ECML-London-Edinburgh|LNER": {
+      "icon": "assets/train-icons/uk-ecml-london-edinburgh-lner.png",
+      "kind": "express"
+    },
+    "netherlands|NS-ICD-HSL-Zuid|IC Direct": {
+      "icon": "assets/train-icons/netherlands-ns-icd-hsl-zuid-ic-direct.png",
+      "kind": "shinkansen"
+    },
+    "netherlands|NS-ICD-HSL-Zuid|ICNG": {
+      "icon": "assets/train-icons/netherlands-ns-icd-hsl-zuid-icng.png",
+      "kind": "express"
+    },
+    "india|IR-Rajdhani-Delhi-Mumbai|Tejas Rajdhani": {
+      "icon": "assets/train-icons/india-ir-rajdhani-delhi-mumbai-tejas-rajdhani.png",
+      "kind": "express"
+    },
+    "india|IR-Rajdhani-Delhi-Mumbai|Superfast": {
+      "icon": "assets/train-icons/india-ir-rajdhani-delhi-mumbai-superfast.png",
+      "kind": "limited"
+    },
+    "scandinavia|SJ-Stockholm-Copenhagen|SJ X 2000": {
+      "icon": "assets/train-icons/scandinavia-sj-stockholm-copenhagen-sj-x-2000.png",
+      "kind": "shinkansen"
+    },
+    "scandinavia|SJ-Stockholm-Copenhagen|SJ InterCity": {
+      "icon": "assets/train-icons/scandinavia-sj-stockholm-copenhagen-sj-intercity.png",
+      "kind": "express"
     }
   }
 }
-

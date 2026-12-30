@@ -1,4 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { mockMapTiles } from "./helpers.mjs";
+
+test.beforeEach(async ({ page }) => {
+  await mockMapTiles(page);
+});
 
 test.describe("service worker", () => {
   test("registers and reaches the activated state", async ({ page, browserName }) => {
