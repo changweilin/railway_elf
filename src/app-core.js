@@ -5,6 +5,7 @@ import { formatClock, formatCountdown, sameDayISO } from "./app-format.js";
 // Circular import (app-map → app-core too); safe because both sides reference
 // the imported symbols only at call time inside React component bodies.
 import { MapArea, TrainSheet, TrainModal } from "./app-map.js";
+import { HelpModal } from "./app-help-modal.js";
 
 // Snap tolerance: locations farther than this from any rail line are treated as
 // "off-rail" and produce no train list. Tuned for handheld use; revisit when
@@ -137,6 +138,34 @@ function App() {
     catch { return false; }
   });
   const [selectedTrain, setSelectedTrain] = useState(null);
+  const [showHelp, setShowHelp] = useState(false);
+  // Global keyboard shortcuts: / (search), T (theme), ? (help), Esc (close overlays).
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = e.target && e.target.tagName;
+      const editable = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+      if (e.key === 'Escape') {
+        setShowHelp(false);
+        setSelectedTrain(null);
+        setPanelOpen(false);
+        return;
+      }
+      if (editable) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        setPanelCollapsed(false);
+        setPanelOpen(true);
+        setTimeout(() => { const el = document.querySelector('.search-input'); if (el) el.focus(); }, 0);
+      } else if (e.key === 't' || e.key === 'T') {
+        setTheme(t => t === 'dark' ? 'light' : 'dark');
+      } else if (e.key === '?') {
+        setShowHelp(v => !v);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
   const [sheetCollapsed, setSheetCollapsed] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);        // mobile drawer
   const [panelCollapsed, setPanelCollapsed] = useState(false); // desktop collapse
@@ -155,6 +184,7 @@ function App() {
   // queue so a tile-error storm collapses into a single bubble.
   const [notices, setNotices] = useState([]);
   const noticeIdRef = useRef(0);
+  const noticeTimersRef = useRef(new Map());
   const pushNotice = useCallback((text, opts = {}) => {
     const level = opts.level || 'error';
     const ttlMs = opts.ttlMs ?? 5000;
@@ -190,7 +220,17 @@ function App() {
 
   // Auto-dismiss after ttl
   useEffect(() => {
-    if (notices.length === 0) return;
+    const activeIds = new Set(notices.map(n => n.id));
+    for (const [id, tid] of noticeTimersRef.current.entries()) {
+      if (!activeIds.has(id)) { clearTimeout(tid); noticeTimersRef.current.delete(id); }
+    }
+    for (const n of notices) {
+      if (n.ttlMs && n.ttlMs > 0 && !noticeTimersRef.current.has(n.id)) {
+        const tid = setTimeout(() => { noticeTimersRef.current.delete(n.id); dismissNotice(n.id); }, n.ttlMs);
+        noticeTimersRef.current.set(n.id, tid);
+      }
+    }
+    return;
     const timers = notices
       .filter(n => n.ttlMs && n.ttlMs > 0)
       .map(n => setTimeout(() => dismissNotice(n.id), n.ttlMs));
@@ -772,6 +812,7 @@ function App() {
       panelCollapsed, togglePanel: () => setPanelCollapsed(!panelCollapsed),
       theme,
       toggleTheme: () => setTheme(t => t === 'dark' ? 'light' : 'dark'),
+      onOpenHelp: () => setShowHelp(true),
     }),
     React.createElement("div", { className: "main " + (panelCollapsed ? "panel-hidden" : "") },
       React.createElement("div", {
@@ -836,6 +877,7 @@ function App() {
       onCancel: cancelFavLimitPrompt,
       limit: FAV_LIMIT,
     }),
+    showHelp && React.createElement(HelpModal, { onClose: () => setShowHelp(false) }),
     React.createElement(NoticeStack, { notices, onDismiss: dismissNotice }),
   );
 }
@@ -875,7 +917,7 @@ function NoticeStack({ notices, onDismiss }) {
 // ============================================================
 // TOOLBAR
 // ============================================================
-function Toolbar({ region, switchRegion, onMenu, panelOpen, panelCollapsed, togglePanel, theme, toggleTheme }) {
+function Toolbar({ region, switchRegion, onMenu, panelOpen, panelCollapsed, togglePanel, theme, toggleTheme, onOpenHelp }) {
   const regions = [
     ['taiwan',    '🇹🇼 台灣 Taiwan'],
     ['japan',     '🇯🇵 日本 Japan'],
@@ -925,7 +967,7 @@ function Toolbar({ region, switchRegion, onMenu, panelOpen, panelCollapsed, togg
       "aria-label": theme === 'dark' ? "Switch to light mode" : "Switch to dark mode",
       "aria-pressed": theme === 'dark',
     }, React.createElement(Icon, { id: theme === 'dark' ? "me-moon" : "me-sun", size: 20 })),
-    React.createElement("button", { className: "tb-tool", title: "說明" },
+    React.createElement("button", { className: "tb-tool", type: "button", title: "說明與關於", "aria-label": "說明與關於", onClick: onOpenHelp },
       React.createElement(Icon, { id: "me-info", size: 20 })),
   );
 }
@@ -1279,7 +1321,8 @@ function Panel(props) {
     ),
 
     // ABOUT ME
-    React.createElement("div", { className: "panel-section about-me" },
+    // ABOUT ME (moved into HelpModal; kept hidden in controls panel to reduce clutter)
+    React.createElement("div", { className: "panel-section about-me hide" },
       React.createElement("div", { className: "ps-header" },
         React.createElement("div", { className: "ps-title" },
           React.createElement(Icon, { id: "me-info", size: 16 }),
@@ -1426,7 +1469,7 @@ function SearchBox({ region, onSelect }) {
   };
 
   return React.createElement("div", { className: "search-wrap" },
-    React.createElement(Icon, { id: "me-waypoint", size: 16 }),
+    null,
     React.createElement("svg", {
       className: "search-icon", width: 16, height: 16, viewBox: "0 0 24 24",
     }, React.createElement("path", {
@@ -1466,6 +1509,8 @@ function SearchBox({ region, onSelect }) {
 // ============================================================
 function TimeSlider({ targetTime, setCustomTarget }) {
   const totalMin = targetTime.getHours() * 60 + targetTime.getMinutes();
+  const rafRef = useRef(null);
+  useEffect(() => () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); }, []);
   const pct = (totalMin / (24 * 60)) * 100;
   return React.createElement("div", { className: "time-slider" },
     React.createElement("div", { className: "time-slider-track" },
@@ -1478,6 +1523,9 @@ function TimeSlider({ targetTime, setCustomTarget }) {
         const v = parseInt(e.target.value, 10);
         const nd = new Date(targetTime);
         nd.setHours(Math.floor(v/60), v % 60, 0, 0);
+        if (rafRef.current) cancelAnimationFrame(rafRef.current);
+        rafRef.current = requestAnimationFrame(() => { rafRef.current = null; setCustomTarget(nd); });
+        return;
         setCustomTarget(nd);
       },
     }),

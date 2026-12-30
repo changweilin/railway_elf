@@ -772,16 +772,17 @@ body {
   transition: filter var(--me-transition-normal), opacity var(--me-transition-normal);
 }
 .map-tiles-dark {
-  filter: invert(0.72) hue-rotate(200deg) brightness(1.20) contrast(1.86) saturate(0.88);
+  filter: brightness(1.04) contrast(1.06);
 }
 .map-tiles-light {
-  filter: brightness(0.84) contrast(1.26) saturate(0.86);
+  filter: brightness(0.96) contrast(1.06) saturate(0.94);
 }
 .map-tiles-streets-dark {
-  filter: invert(0.72) hue-rotate(200deg) brightness(1.20) contrast(1.86) saturate(0.88);
+  /* Native CARTO dark_all tiles — no CSS color inversion needed. */
+  filter: brightness(1.08) contrast(1.08);
 }
 .map-tiles-streets-light {
-  filter: brightness(0.84) contrast(1.26) saturate(0.86);
+  filter: brightness(0.96) contrast(1.06) saturate(0.94);
 }
 .map-tiles-terrain-dark {
   filter: invert(0.73) hue-rotate(185deg) brightness(1.12) contrast(1.62) saturate(1.08);
@@ -890,8 +891,8 @@ body {
   z-index: 400;
   display: flex; flex-direction: column; gap: 8px;
   max-width: 240px;
-  /* Recede so it doesn't fight the zoom controls; brighten on hover. */
-  opacity: 0.55;
+  /* High readability by default; full opacity on hover/focus. */
+  opacity: 0.90;
   transition: opacity var(--me-transition-fast);
   pointer-events: auto;
 }
@@ -1016,7 +1017,7 @@ body {
 
 /* ============== BOTTOM SHEET (trains) ============== */
 .sheet {
-  --sheet-height: var(--sheet-user-height, 55%);
+  --sheet-height: var(--sheet-user-height, 44%);
   position: absolute; left: 0; right: 0; bottom: 0;
   background: var(--me-bg-secondary);
   border-top: 1px solid var(--me-border);
@@ -1572,12 +1573,15 @@ body.sheet-resizing .leaflet-container { pointer-events: none; }
 .tc-seg-name-inner {
   display: inline-block;
   will-change: transform;
-  /* Always-on slow marquee so long names like 南港展覽館 reveal themselves
-     over time. The min(0px, …) clamp resolves to 0 for names that fit, so
-     short-named cards stay perfectly still — only overflowing text moves.
-     `100cqw` is the actual width of .tc-seg-name, so the slide ends with
-     the text's right edge aligned to the container's right edge. */
-  animation: tc-name-marquee 12s ease-in-out infinite;
+  /* Reveal overflowing station names on hover/focus instead of running an
+     always-on infinite marquee across all cards. */
+  animation: tc-name-marquee 9s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.train-card:hover .tc-seg-name-inner,
+.train-card:focus-within .tc-seg-name-inner,
+.train-card.passing .tc-seg-name-inner {
+  animation-play-state: running;
 }
 .train-card.passing .tc-seg-name-inner {
   animation-duration: 8s;
@@ -1779,3 +1783,64 @@ body.sheet-resizing .leaflet-container { pointer-events: none; }
   transition: var(--me-transition-fast);
 }
 .notice-action:hover { background: rgba(96,165,250,0.28); }
+
+/* ============== HELP / ABOUT MODAL ============== */
+.help-modal {
+  max-width: 440px;
+}
+.help-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.help-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--me-bg-tertiary);
+  border: 1px solid var(--me-border);
+  border-radius: var(--me-radius-sm);
+  font-size: 13px;
+  color: var(--me-text-secondary);
+  line-height: 1.45;
+}
+.help-item strong {
+  color: var(--me-text-primary);
+  font-weight: 600;
+}
+.help-divider {
+  height: 1px;
+  background: var(--me-border);
+  margin: 14px 0;
+}
+.help-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.help-shortcut-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--me-text-secondary);
+  background: var(--me-bg-tertiary);
+  border: 1px solid var(--me-border);
+  border-radius: var(--me-radius-sm);
+  padding: 4px 8px;
+}
+.help-kbd {
+  font-family: var(--me-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--me-text-primary);
+  background: var(--me-bg-secondary);
+  border: 1px solid var(--me-border-hover);
+  border-radius: 4px;
+  padding: 1px 5px;
+  line-height: 1.2;
+}
+

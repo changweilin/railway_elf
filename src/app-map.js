@@ -1,10 +1,5 @@
 // Map component — Leaflet integration
-import React, {
-  useState as useStateM,
-  useEffect as useEffectM,
-  useRef as useRefM,
-  useMemo as useMemoM,
-} from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import L from "leaflet";
 import { RAIL_DATA, RailUtil } from "./rail-data.js";
 import {
@@ -13,9 +8,7 @@ import {
   resolveTrainIcon,
   trainKindPriority,
 } from "./train-icon-registry.js";
-// Circular: app-core imports from us too. Safe because all references happen
-// inside component bodies / event callbacks, not at module init.
-import { Icon } from "./app-core.js";
+import { Icon } from "./ui-icons.js";
 import { formatClock, formatCountdown, sameDayISO } from "./app-format.js";
 
 // Warm the browser cache on script load so the first marker render finds the
@@ -206,25 +199,27 @@ function filterLiveTrainsForMap(liveTrains, map, viewport, location, region) {
 
 function MapArea({ region, location, nearest, liveTrains, targetTime, now, quickPick, handleQuickPick, lastPredictPick, visibleLines, mapLayer, theme, mapBaseLayer = 'streets', setMapBaseLayer, showGrades, onMapClick, onLocate, flyTo, onTrainClick, onHudClick, pushNotice, onViewportChange }) {
   const hudMode = quickPick === 'now' ? 'now' : 'predict';
-  const mapRef = useRefM(null);
-  const leafletRef = useRefM(null);
-  const userMarkerRef = useRefM(null);
-  const railLinesRef = useRefM({});
-  const prevLineRenderModeRef = useRefM(null);
-  const viewportRef = useRefM(null);
-  const [viewportTick, setViewportTick] = useStateM(0);
-  const nearestMarkerRef = useRefM(null);
-  const connectorRef = useRefM(null);
-  const trainMarkersRef = useRefM({});
-  const tileLayerRef = useRefM(null);
+  const mapRef = useRef(null);
+  const leafletRef = useRef(null);
+  const userMarkerRef = useRef(null);
+  const railLinesRef = useRef({});
+  const prevLineRenderModeRef = useRef(null);
+  const viewportRef = useRef(null);
+  const [viewportTick, setViewportTick] = useState(0);
+  const nearestMarkerRef = useRef(null);
+  const connectorRef = useRef(null);
+  const trainMarkersRef = useRef({});
+  const onTrainClickRef = useRef(onTrainClick);
+  onTrainClickRef.current = onTrainClick;
+  const tileLayerRef = useRef(null);
 
   // Track whether the map has been framed once. Controls whether region
   // changes refit the wide bounds (subsequent switches) or defer to the
   // location-driven framing (first paint).
-  const initialFramedRef = useRefM(false);
+  const initialFramedRef = useRef(false);
 
   // Init Leaflet once
-  useEffectM(() => {
+  useEffect(() => {
     if (!L) return;
     if (leafletRef.current) return;
     const initCenter = location ? [location.lat, location.lng] : RAIL_DATA[region].center;
@@ -271,16 +266,22 @@ function MapArea({ region, location, nearest, liveTrains, targetTime, now, quick
   }, []);
 
   // Tile layer: base type is user-selectable; light/dark follows app theme.
-  useEffectM(() => {
+  useEffect(() => {
     const map = leafletRef.current;
     if (!map) return;
     if (tileLayerRef.current) map.removeLayer(tileLayerRef.current);
 
-    const streetTiles = {
-      url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-      attr: '&copy; OpenStreetMap &copy; CARTO',
-      options: { maxZoom: 19 },
-    };
+    const streetTiles = mapLayer === 'dark'
+      ? {
+          url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+          attr: '&copy; OpenStreetMap &copy; CARTO',
+          options: { maxZoom: 19 },
+        }
+      : {
+          url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+          attr: '&copy; OpenStreetMap &copy; CARTO',
+          options: { maxZoom: 19 },
+        };
     const tileOptions = {
       streets: streetTiles,
       terrain: {
@@ -330,7 +331,7 @@ function MapArea({ region, location, nearest, liveTrains, targetTime, now, quick
 
   // Draw rail lines around the current viewport. The viewport includes a
   // buffer so panning does not reveal empty track while the next slice loads.
-  useEffectM(() => {
+  useEffect(() => {
     const map = leafletRef.current;
     if (!map) return;
     const viewport = viewportRef.current || getBufferedViewport(map);
@@ -440,7 +441,7 @@ function MapArea({ region, location, nearest, liveTrains, targetTime, now, quick
   // Fit bounds only when the user explicitly switches region after the first
   // paint. The initial framing is handled by the location effect below so the
   // map opens centred on the user, not zoomed out to the whole network.
-  useEffectM(() => {
+  useEffect(() => {
     const map = leafletRef.current;
     if (!map) return;
     if (!initialFramedRef.current) return;
@@ -449,7 +450,7 @@ function MapArea({ region, location, nearest, liveTrains, targetTime, now, quick
   }, [region]);
 
   // User location marker
-  useEffectM(() => {
+  useEffect(() => {
     const map = leafletRef.current;
     if (!map || !location) return;
     if (userMarkerRef.current) userMarkerRef.current.remove();
@@ -462,7 +463,7 @@ function MapArea({ region, location, nearest, liveTrains, targetTime, now, quick
   }, [location]);
 
   // Nearest rail point marker + connector line
-  useEffectM(() => {
+  useEffect(() => {
     const map = leafletRef.current;
     if (!map) return;
     if (nearestMarkerRef.current) nearestMarkerRef.current.remove();
@@ -484,7 +485,7 @@ function MapArea({ region, location, nearest, liveTrains, targetTime, now, quick
   }, [nearest, location]);
 
   // Live train markers
-  useEffectM(() => {
+  useEffect(() => {
     const map = leafletRef.current;
     if (!map) return;
     const viewport = viewportRef.current || getBufferedViewport(map);
@@ -503,6 +504,8 @@ function MapArea({ region, location, nearest, liveTrains, targetTime, now, quick
       const dwelling = train.phase === 'dwelling';
       const existing = trainMarkersRef.current[train.id];
       if (existing) {
+        // Keep latest train snapshot on the marker so clicks never read stale state.
+        existing._trainData = train;
         // Tick update: just move and rotate. Avoid setIcon — that swaps the
         // entire DOM and would re-decode the PNG every second, causing flicker.
         existing.setLatLng([train.livePos.lat, train.livePos.lng]);
@@ -519,8 +522,9 @@ function MapArea({ region, location, nearest, liveTrains, targetTime, now, quick
           iconSize: [1,1], iconAnchor: [0, 0],
         });
         const m = L.marker([train.livePos.lat, train.livePos.lng], { icon, zIndexOffset: 500 })
-          .addTo(map)
-          .on('click', () => onTrainClick(train));
+          .addTo(map);
+        m._trainData = train;
+        m.on('click', () => onTrainClickRef.current && onTrainClickRef.current(m._trainData));
         trainMarkersRef.current[train.id] = m;
       }
     });
@@ -529,7 +533,7 @@ function MapArea({ region, location, nearest, liveTrains, targetTime, now, quick
   // Centre on the user's location whenever it changes. On first paint, also
   // bump the zoom up so the user lands on a usable street-level view instead
   // of the wide region-default zoom.
-  useEffectM(() => {
+  useEffect(() => {
     const map = leafletRef.current;
     if (!map || !location) return;
     if (!initialFramedRef.current) {
@@ -542,7 +546,7 @@ function MapArea({ region, location, nearest, liveTrains, targetTime, now, quick
   }, [location && location.lat, location && location.lng]);
 
   // FlyTo + zoom when GPS button pressed
-  useEffectM(() => {
+  useEffect(() => {
     const map = leafletRef.current;
     if (!map || !flyTo) return;
     map.flyTo([flyTo.lat, flyTo.lng], Math.max(map.getZoom(), 14), { duration: 1.0 });
@@ -839,11 +843,13 @@ function TrainSheet({ collapsed, onToggle, nearest, offRail, candidates, activeL
         React.createElement("button", {
           className: "pill " + (dirFilter === 'up' ? 'active' : ''),
           onClick: () => setDirFilter('up'),
-        }, React.createElement("span", { className: "pill-dot", style: { background: 'var(--me-info)' } }), "北上"),
+        }, React.createElement("span", { className: "pill-dot", style: { background: 'var(--me-info)' } }),
+          (activeLineId !== 'all' && nearest && nearest.line && nearest.line.directions && nearest.line.directions.up) || "上行"),
         React.createElement("button", {
           className: "pill " + (dirFilter === 'down' ? 'active' : ''),
           onClick: () => setDirFilter('down'),
-        }, React.createElement("span", { className: "pill-dot", style: { background: 'var(--me-warning)' } }), "南下"),
+        }, React.createElement("span", { className: "pill-dot", style: { background: 'var(--me-warning)' } }),
+          (activeLineId !== 'all' && nearest && nearest.line && nearest.line.directions && nearest.line.directions.down) || "下行"),
         React.createElement("span", { style: {
           width: 1, alignSelf: 'stretch', background: 'var(--me-border)', margin: '0 4px', flexShrink: 0,
         } }),

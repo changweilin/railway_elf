@@ -1,33 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { captureErrors, mockMapTiles } from './helpers.mjs';
 
-const BASE_ORIGIN = process.env.PREVIEW_URL || `http://localhost:${process.env.PREVIEW_PORT || 4173}`;
-const SAME_ORIGIN_RE = new RegExp(`^${BASE_ORIGIN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/`);
-const IGNORED_CONSOLE_PATTERNS = [
-  /Failed to load resource:/i,
-];
-
-function captureErrors(page) {
-  const errors = [];
-  page.on('pageerror', (err) => {
-    errors.push(`pageerror: ${err.message}`);
-  });
-  page.on('console', (msg) => {
-    if (msg.type() !== 'error') return;
-    const text = msg.text();
-    if (IGNORED_CONSOLE_PATTERNS.some((re) => re.test(text))) return;
-    errors.push(`console.error: ${text}`);
-  });
-  page.on('crash', () => errors.push('page crashed'));
-  page.on('weberror', (err) => errors.push(`weberror: ${err.error().message}`));
-  page.on('response', (resp) => {
-    const status = resp.status();
-    if (status < 400) return;
-    const url = resp.url();
-    if (!SAME_ORIGIN_RE.test(url)) return;
-    errors.push(`http ${status}: ${url}`);
-  });
-  return errors;
-}
+test.beforeEach(async ({ page }) => {
+  await mockMapTiles(page);
+});
 
 async function waitForAppReady(page) {
   await expect(page.locator('#app .toolbar')).toBeVisible();

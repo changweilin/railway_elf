@@ -1,7 +1,7 @@
 # TDX / OSM 資料來源設定
 
-`scripts/fetch-rail-shapes.mjs` 會從 TDX（台灣）與 OSM Overpass（日本）抓真實鐵道線形，
-產生靜態檔 `src/rail-data.generated.js`。
+`scripts/fetch-rail-shapes.mjs` 會從 TDX（台灣）與 OSM Overpass（東亞與東南亞其餘 10 區）抓真實鐵道線形，
+產生靜態檔 `src/rail-data.generated.js`，再由 `scripts/split-rail-shapes.mjs` 切分至 `src/rail-shapes/*.generated.js`。
 
 - 終端使用者：**不需要**任何帳號，網頁是純靜態。
 - 只有要更新線形時才在本機跑這支腳本。
@@ -97,7 +97,7 @@ CI 第一次跑必須要有網路；之後就算 TDX/Overpass 暫時掛了，bui
 - `CLIENT_SECRET` 是真 secret，**絕對不要**：
   - commit 進 git
   - 寫進 `public/` 底下任何檔案
-  - 放到前端 JSX
+  - 放到前端原始碼（`src/`）
 - 建議放法：本機 shell `export`、或專案根的 `.env`（並加進 `.gitignore`）
 - 腳本只在本機跑，credential 不會出現在 `rail-data.generated.js` 裡。
 

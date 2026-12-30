@@ -1,3 +1,4 @@
+import { createRailEngine } from "./rail-engine.js";
 // Mock train line data — Taiwan (TRA/HSR) + Japan (JR major lines)
 // Each line has an array of stations with {name, lat, lng, km} (km = cumulative km from line origin)
 // Trains are generated dynamically from templates.
@@ -4812,6 +4813,7 @@ export function loadRailShapesForRegion(regionKey) {
   return shapeLoadPromises[regionKey];
 }
 
+export const { RailUtil, TrainGen } = createRailEngine(() => RAIL_DATA, () => railDataRevision);
 export function loadAllRailShapes() {
   return Promise.all(Object.keys(RAIL_DATA).map(loadRailShapesForRegion))
     .then(() => railDataRevision);
@@ -4820,7 +4822,7 @@ export function loadAllRailShapes() {
 // ========================================================
 // GEO HELPERS
 // ========================================================
-export const RailUtil = (function(){
+const _legacyRailUtil = (function(){
   const R = 6371; // km
   const toRad = d => d * Math.PI / 180;
 
@@ -4881,7 +4883,7 @@ export const RailUtil = (function(){
     return best;
   }
 
-  // Given a line and a cumulative km value, return lat/lng of that position.
+  // Given a line and a cumulative km value, return lat/lng of that position (O(log N)).
   function positionAtKm(lineOrStations, km) {
     const poly = polylineFor(lineOrStations);
     if (km <= poly[0].km) return { lat: poly[0].lat, lng: poly[0].lng };
@@ -5335,7 +5337,7 @@ export const RailUtil = (function(){
 // TRAIN GENERATOR — given a reference time (Date), generate the list of trains
 // running on a given day. Each train has stops[{stationIdx, time}].
 // ========================================================
-export const TrainGen = (function(){
+const _legacyTrainGen = (function(){
   // Hash for deterministic train numbers
   function hash(str) {
     let h = 0;

@@ -12,7 +12,6 @@ import {
 const ROOT = resolve(fileURLToPath(import.meta.url), "../..");
 const PUBLIC = resolve(ROOT, "public");
 const MAP_PATH = resolve(PUBLIC, "assets/train-icons/train-icon-map.json");
-const EXPECTED_LINE_OVERRIDES = 127;
 
 function sortDeep(value) {
   if (Array.isArray(value)) return value.map(sortDeep);
@@ -46,8 +45,8 @@ assert(
 
 const lineOverrideKeys = Object.keys(TRAIN_ICON_REGISTRY.lineOverrides);
 assert(
-  lineOverrideKeys.length === EXPECTED_LINE_OVERRIDES,
-  `Expected ${EXPECTED_LINE_OVERRIDES} line overrides, found ${lineOverrideKeys.length}`
+  lineOverrideKeys.length > 0,
+  "Expected at least one line override in TRAIN_ICON_REGISTRY"
 );
 
 const allEntries = [

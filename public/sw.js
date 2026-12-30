@@ -9,7 +9,7 @@
 // Bump VERSION when the cache shape changes (e.g. new shell entries or install
 // discovery logic) so old caches get cleaned up on activate.
 
-const VERSION = "v3";
+const VERSION = "v4";
 const PRECACHE = `railway-elf-precache-${VERSION}`;
 const RUNTIME = `railway-elf-runtime-${VERSION}`;
 
@@ -82,13 +82,18 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  event.respondWith(staleWhileRevalidate(req, PRECACHE));
+  event.respondWith(staleWhileRevalidate(event, req, PRECACHE));
 });
 
 async function cacheFirst(req, cacheName) {
   const cache = await caches.open(cacheName);
   const hit = await cache.match(req);
   if (hit) return hit;
+  // index.html's hashed assets are pre-cached into PRECACHE during install.
+  if (cacheName !== PRECACHE) {
+    const precacheHit = await (await caches.open(PRECACHE)).match(req);
+    if (precacheHit) return precacheHit;
+  }
   const res = await fetch(req);
   if (res && res.ok) cache.put(req, res.clone());
   return res;
@@ -107,7 +112,7 @@ async function networkFirstNav(req) {
   }
 }
 
-async function staleWhileRevalidate(req, cacheName) {
+async function staleWhileRevalidate(event, req, cacheName) {
   const cache = await caches.open(cacheName);
   const hit = await cache.match(req);
   const network = fetch(req)
@@ -116,8 +121,12 @@ async function staleWhileRevalidate(req, cacheName) {
       return res;
     })
     .catch(() => null);
+  if (hit) {
+    event.waitUntil(network);
+    return hit;
+  }
   const res = await network;
-  return hit || res || new Response("Offline", { status: 504, statusText: "Gateway Timeout" });
+  return res || new Response("Offline", { status: 504, statusText: "Gateway Timeout" });
 }
 
 async function cacheIndexAssets(cache) {

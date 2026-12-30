@@ -2,7 +2,7 @@
 
 Railway Elf 是一個以 `React 18 + Leaflet + Vite` 打造的鐵路動態預估前端應用，核心目標是以地圖為中心，結合手工維護的鐵路路網資料與列車規則，提供多區域「附近列車候選」與「到站時間預估」體驗，並具備 PWA 與離線快取能力。
 
-專案以 `ES module` + `React.createElement` 為主要風格（未使用 JSX），適合作為台灣、日本、韓國、香港、新加坡、馬來西亞、泰國、越南等地區的跨域鐵道展示與查詢介面。
+專案以 `ES module` + `React.createElement` 為主要風格（未使用 JSX），支援台灣、日本、韓國、香港、中國、新加坡、馬來西亞、泰國、印尼、菲律賓與越南共 11 個地區的跨域鐵道展示與查詢介面。
 
 ## 1. 專案標題與簡介 (Title & Description)
 
@@ -22,7 +22,7 @@ Railway Elf 是一個以 `React 18 + Leaflet + Vite` 打造的鐵路動態預估
 
 ## 2. 核心功能特性 (Features)
 
-- 多區域路網支援：涵蓋 `taiwan`, `japan`, `korea`, `hongkong`, `china`, `singapore`, `malaysia`, `thailand`, `vietnam`。
+- 多區域路網支援：涵蓋 `taiwan`, `japan`, `korea`, `hongkong`, `china`, `singapore`, `malaysia`, `thailand`, `indonesia`, `philippines`, `vietnam`（共 11 區）。
 - 地圖為核心的線路候選邏輯：依據使用者位置/選點與軌道幾何進行 snap，回傳附近可行線路與到站預估。
 - 列車時間預估：透過 `TrainGen` 動態生成每趟列車的時序資料，並以 km/速度模型結合停靠時間做預告。
 - 互動式地圖體驗：
@@ -65,7 +65,9 @@ npm install
 - `npm run dev`：啟動開發伺服器
 - `npm run build`：建立 production bundle
 - `npm run preview -- --host`：預覽建置結果
-- `npm run test:smoke`：執行 Playwright smoke test
+- `npm run test:unit`：執行純 Node 演算法與時刻單元測試（不需瀏覽器）
+- `npm run check:all`：一次執行形狀、時序、列車圖示與單元測試
+- `npm run test:smoke`：執行 Playwright E2E 測試
 - `npm run build:rail-data`：重抓並重建路網資料（含分割 chunk）
 - `npm run build:rail-data:tw`：只重建台灣路網
 - `npm run build:rail-data:jp`：只重建日本路網
